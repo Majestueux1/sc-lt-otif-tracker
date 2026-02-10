@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+
+html, body { height: 100%; background: #F6F7FB; }
+
+* { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+::selection { background: rgba(226, 0, 26, 0.15); }
+
+.gradient-ring {
+  background: radial-gradient(circle at 30% 30%, rgba(226,0,26,.18), transparent 55%),
+              radial-gradient(circle at 80% 20%, rgba(16,24,40,.10), transparent 55%);
+}

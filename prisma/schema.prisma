@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Plant {
+  id      String @id @default(cuid())
+  code    String @unique
+  name    String
+  type    String @default("plant") // plant | warehouse
+  kpis    MonthlyKpi[]
+  causes  LtCause[]
+  actions ActionItem[]
+}
+
+model MonthlyKpi {
+  id           String   @id @default(cuid())
+  plantId      String
+  plant        Plant    @relation(fields: [plantId], references: [id])
+  month        String   // "2026-02"
+  otif         Float
+  leadTimeDays Float
+  otifTarget   Float    @default(98)
+  ltTargetDays Float    @default(14)
+  closed       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([plantId, month])
+}
+
+model LtCause {
+  id        String   @id @default(cuid())
+  plantId   String
+  plant     Plant    @relation(fields: [plantId], references: [id])
+  month     String
+  category  String   // Sales | Production | Supplier | Transport | Other
+  severity  Int      // 1..5
+  impact    String   // LT | OTIF | LT+OTIF
+  notes     String
+  createdAt DateTime @default(now())
+}
+
+model ActionItem {
+  id           String   @id @default(cuid())
+  plantId      String
+  plant        Plant    @relation(fields: [plantId], references: [id])
+  monthCreated String   // "2026-02"
+  title        String
+  department   String
+  owner        String
+  dueDate      DateTime
+  kpiImpact    String   // LT | OTIF | OEE | COST | SERVICE
+  critical     Boolean  @default(false)
+  status       String   @default("NOT_STARTED")
+  comment      String   @default("")
+  updates      ActionUpdate[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ActionUpdate {
+  id        String   @id @default(cuid())
+  actionId  String
+  action    ActionItem @relation(fields: [actionId], references: [id])
+  month     String
+  status    String
+  comment   String
+  createdAt DateTime @default(now())
+
+  @@unique([actionId, month])
+}
